@@ -1,9 +1,9 @@
 import threading
 import time
-import sounddevice as sd
 
 import whisper
 from openwakeword.model import Model
+import sounddevice as sd
 
 import numpy as np
 import torch
@@ -12,7 +12,7 @@ from .intent import handle_intent
 
 # Wakeword model
 model = Model()
-whisper_model = whisper.load_model("base")
+whisper_model = whisper.load_model("turbo")
 
 
 
@@ -74,12 +74,8 @@ def record_and_transcribe():
 
     sd.stop()
     audio_np = np.concatenate(audio_buffer).squeeze()
-    result = whisper_model.transcribe(audio_np, fp16=False)
+    result = whisper_model.transcribe(audio_np, fp16=False, language =  "spanish")
     print("Transcription:", result["text"])
     handle_intent(result['text'])
     recording = False
 
-with sd.InputStream(channels=1, samplerate=SAMPLE_RATE, blocksize=FRAME_SIZE, callback=audio_callback):
-    print("Listening...")
-    while True:
-        time.sleep(1)
